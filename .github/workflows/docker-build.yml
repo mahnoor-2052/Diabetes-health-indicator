@@ -19,6 +19,7 @@ jobs:
 
       - name: Python syntax check
         run: python3 -m py_compile backend/app.py backend/train_model.py src/main.py
+
       - name: Build Docker images
         run: docker compose build
 
@@ -26,7 +27,5 @@ jobs:
         run: |
           docker compose up -d backend
           curl -f --retry 15 --retry-delay 2 --retry-connrefused http://localhost:5000/api/hello
-          curl -f -X POST -H "Content-Type: application/json" \
-            -d '{"HighBP":1,"HighChol":1,"CholCheck":1,"BMI":32,"Smoker":0,"Stroke":0,"HeartDiseaseorAttack":0,"PhysActivity":0,"Fruits":1,"Veggies":1,"HvyAlcoholConsump":0,"AnyHealthcare":1,"NoDocbcCost":0,"GenHlth":4,"MentHlth":2,"PhysHlth":5,"DiffWalk":1,"Sex":0,"Age":9,"Education":4,"Income":3}' \
-            http://localhost:5000/api/predict
+          curl -f -X POST -H "Content-Type: application/json" --data @backend/sample_request.json http://localhost:5000/api/predict
           docker compose down
