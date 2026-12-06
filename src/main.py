@@ -8,6 +8,8 @@
 # 1. IMPORT LIBRARIES
 # ============================================================
 
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 
@@ -40,9 +42,13 @@ print("=" * 60)
 print("LOADING DATASET")
 print("=" * 60)
 
-df = pd.read_csv(
-    "diabetes_binary_health_indicators_BRFSS2015 (1).csv"
+DATA_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "data"
+    / "diabetes_binary_health_indicators_BRFSS2015.csv"
 )
+
+df = pd.read_csv(DATA_PATH)
 
 print("Dataset shape:", df.shape)
 
@@ -385,5 +391,3 @@ print(
         index=False
     )
 )
-
-

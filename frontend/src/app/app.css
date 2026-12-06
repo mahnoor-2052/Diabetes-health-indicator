@@ -1,0 +1,7 @@
+.container { max-width: 640px; margin: 2rem auto; font-family: sans-serif; padding: 0 1rem; }
+.row { display: flex; justify-content: space-between; align-items: center; margin: .4rem 0; }
+select, input { width: 160px; padding: .25rem; }
+button { margin-top: 1rem; padding: .6rem 1.2rem; cursor: pointer; }
+.response { margin-top: 1rem; padding: 1rem; border: 1px solid #4a90d9; border-radius: 6px; }
+.error { border-color: #c0392b; color: #c0392b; }
+.note { font-size: .8rem; color: #777; }

@@ -1,0 +1,33 @@
+<div class="container">
+  <h1>Diabetes Health Indicator</h1>
+  <p>Predict diabetes risk from CDC BRFSS 2015 health indicators</p>
+  <hr>
+
+  @for (f of fields; track f.key) {
+    <div class="row">
+      <label>{{ f.label }}</label>
+      @if (f.options) {
+        <select [(ngModel)]="form[f.key]">
+          @for (o of f.options; track o.value) {
+            <option [ngValue]="o.value">{{ o.label }}</option>
+          }
+        </select>
+      } @else {
+       <input type="number" [attr.min]="f.min" [attr.max]="f.max" [(ngModel)]="form[f.key]">
+      }
+    </div>
+  }
+
+  <button (click)="predict()">Predict</button>
+
+  @if (result()) {
+    <div class="response">
+      <h3>{{ result()!.label }}</h3>
+      <p>Model score: {{ result()!.probability * 100 | number:'1.1-1' }}%</p>
+    </div>
+  }
+  @if (error()) {
+    <div class="response error">{{ error() }}</div>
+  }
+  <p class="note">Educational project, not medical advice.</p>
+</div>
