@@ -18,8 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Python syntax check
-        run: python -m py_compile backend/app.py backend/train_model.py src/main.py
-
+        run: python3 -m py_compile backend/app.py backend/train_model.py src/main.py
       - name: Build Docker images
         run: docker compose build
 
