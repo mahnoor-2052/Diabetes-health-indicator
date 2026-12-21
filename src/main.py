@@ -44,7 +44,7 @@ print("=" * 60)
 
 DATA_PATH = (
     Path(__file__).resolve().parent.parent
-    / "data"
+    / "dataset"
     / "diabetes_binary_health_indicators_BRFSS2015.csv"
 )
 

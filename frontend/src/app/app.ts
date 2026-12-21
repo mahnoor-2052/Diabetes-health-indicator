@@ -83,16 +83,47 @@ export class App {
   result = signal<{ label: string; probability: number } | null>(null);
   error = signal('');
 
+  email = '';
+  password = '';
+  token = signal('');
+  history = signal<{ id: number; label: string; created: string }[]>([]);
+  private api = `http://${location.hostname}:8080/api`;
+
   constructor(private http: HttpClient) {}
+
+  private auth() {
+    return { headers: { Authorization: `Bearer ${this.token()}` } };
+  }
+
+  login(register = false) {
+    this.error.set('');
+    const body = { email: this.email, password: this.password };
+    this.http.post<{ token?: string }>(`${this.api}/${register ? 'register' : 'login'}`, body).subscribe({
+      next: (r) => {
+        if (register) return this.login();
+        this.token.set(r.token ?? '');
+        this.load();
+      },
+      error: (e) => this.error.set(e.error?.error ?? 'Unable to connect to backend!'),
+    });
+  }
+
+  load() {
+    this.http.get<{ id: number; label: string; created: string }[]>(`${this.api}/records`, this.auth())
+      .subscribe((r) => this.history.set(r));
+  }
 
   predict() {
     this.error.set('');
-    this.http.post<any>('http://localhost:5000/api/predict', this.form).subscribe({
-      next: (r) => this.result.set({ label: r.label, probability: r.probability }),
+    this.http.post<any>(`${this.api}/predict`, this.form, this.auth()).subscribe({
+      next: (r) => {
+        this.result.set({ label: r.label, probability: r.probability });
+        this.load();
+      },
       error: (e) => {
         console.error('Backend connection failed:', e);
         this.result.set(null);
-        this.error.set('Unable to connect to Flask backend!');
+        this.error.set('Unable to connect to backend!');
       },
     });
   }

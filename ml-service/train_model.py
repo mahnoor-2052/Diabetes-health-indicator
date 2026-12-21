@@ -13,7 +13,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.tree import DecisionTreeClassifier
 
-DATA = (Path(__file__).resolve().parent.parent / "data"
+DATA = (Path(__file__).resolve().parent.parent / "dataset"
         / "diabetes_binary_health_indicators_BRFSS2015.csv")
 
 df = pd.read_csv(DATA)

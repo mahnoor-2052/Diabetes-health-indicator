@@ -1,0 +1,28 @@
+name: integration-e2e
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: E2E assertions
+        run: |
+          set -euo pipefail
+          B=http://localhost:8080/api
+          J='Content-Type: application/json'
+          U='{"email":"ci@test.com","password":"secret123"}'
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors $B/health
+          curl -fsS --retry 10 --retry-all-errors http://localhost/ | grep -q app-root
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST $B/predict)" = 401
+          curl -fsS -H "$J" -d "$U" $B/register
+          T=$(curl -fsS -H "$J" -d "$U" $B/login | jq -r .token)
+          curl -fsS --retry 10 --retry-all-errors -H "$J" -H "Authorization: Bearer $T" -d @ml-service/sample_request.json $B/predict | jq -e .label
+          curl -fsS -H "Authorization: Bearer $T" $B/records | jq -e 'length >= 1'
+          curl -fsS -H "Authorization: Bearer $T" $B/records/1 | jq -e .label
+      - if: failure()
+        run: docker compose logs

@@ -3,6 +3,11 @@
   <p>Predict diabetes risk from CDC BRFSS 2015 health indicators</p>
   <hr>
 
+  @if (!token()) {
+    <div class="row"><label>Email</label><input type="email" [(ngModel)]="email"></div>
+    <div class="row"><label>Password (8+)</label><input type="password" [(ngModel)]="password"></div>
+    <button (click)="login()">Login</button> <button (click)="login(true)">Register</button>
+  } @else {
   @for (f of fields; track f.key) {
     <div class="row">
       <label>{{ f.label }}</label>
@@ -19,6 +24,11 @@
   }
 
   <button (click)="predict()">Predict</button>
+  <h3>My records</h3>
+  @for (r of history(); track r.id) {
+    <p>#{{ r.id }} {{ r.label }} ({{ r.created }})</p>
+  }
+  }
 
   @if (result()) {
     <div class="response">

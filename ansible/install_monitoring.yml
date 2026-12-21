@@ -1,0 +1,10 @@
+- hosts: containers
+  gather_facts: false
+  tasks:
+    - name: Install curl if missing
+      raw: command -v curl >/dev/null || { if command -v apk; then apk add --no-cache curl; else apt-get update && apt-get install -y curl; fi; echo INSTALLED; }
+      register: install
+      changed_when: "'INSTALLED' in install.stdout"
+    - name: Verify
+      raw: curl --version
+      changed_when: false

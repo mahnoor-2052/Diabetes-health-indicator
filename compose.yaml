@@ -1,14 +1,29 @@
 services:
-  backend:
-    build: ./backend
-    container_name: diabetes-backend
-    ports:
-      - "5000:5000"
-
-  frontend:
+  ml:
+    build: ./ml-service
+    image: diabetes-ml:${TAG:-v1.0.0}
+    container_name: dm-ml
+    networks: [app]
+  php:
+    build: ./backend-php
+    image: diabetes-php:${TAG:-v1.0.0}
+    container_name: dm-php
+    environment:
+      ML_URL: http://ml:5000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+    ports: ["8080:80"]
+    volumes: [db:/data]
+    networks: [app]
+    depends_on: [ml]
+  web:
     build: ./frontend
-    container_name: diabetes-frontend
-    ports:
-      - "4200:4200"
-    depends_on:
-      - backend
+    image: diabetes-web:${TAG:-v1.0.0}
+    container_name: dm-web
+    ports: ["80:80"]
+    networks: [app]
+    depends_on: [php]
+networks:
+  app:
+    driver: bridge
+volumes:
+  db:

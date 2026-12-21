@@ -14,4 +14,6 @@ frontend/.angular/
 
 # OS
 .DS_Store
-Thumbs.db
+Thumbs.dbvendor/
+backend-php/composer.lock
+ml-service/venv/

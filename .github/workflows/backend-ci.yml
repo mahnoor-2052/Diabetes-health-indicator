@@ -1,0 +1,19 @@
+name: backend-ci
+on:
+  push:
+    paths: ['backend-php/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend-php/**', '.github/workflows/backend-ci.yml']
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: '8.3'}
+      - run: composer install
+        working-directory: backend-php
+      - run: find src public tests -name '*.php' -print0 | xargs -0 -n1 php -l && vendor/bin/phpstan analyse src public --level=5 && vendor/bin/phpunit --bootstrap vendor/autoload.php tests
+        working-directory: backend-php
+      - uses: actions/upload-artifact@v4
+        with: {name: backend-php, path: "backend-php/src\nbackend-php/public"}
